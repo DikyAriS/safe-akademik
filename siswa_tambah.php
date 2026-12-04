@@ -7,19 +7,18 @@ if (!isset($_SESSION['username'])) {
 require 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nim = $_POST['nim'];
-    $name = $_POST['name'];
-    $prodi = $_POST['prodi'];
+    $nim = trim($_POST['nim'] ?? '');
+    $name = trim($_POST['name'] ?? '');
+    $prodi = trim($_POST['prodi'] ?? '');
 
-    // ✅ FIX SQL Injection
     $stmt = $conn->prepare("INSERT INTO students (nim, name, prodi) VALUES (?, ?, ?)");
     $stmt->bind_param("sss", $nim, $name, $prodi);
     $stmt->execute();
     $stmt->close();
-    
+
     header('Location: siswa.php');
     exit;
-}}
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">

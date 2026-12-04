@@ -9,24 +9,26 @@ if (isset($_SESSION['username'])) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    // ✅ FIX SQL Injection: Gunakan Prepared Statements
-    $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
-    $stmt->bind_param("ss", $username, $password); // "ss" berarti 2 parameter string
+    $stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ? LIMIT 1");
+    $stmt->bind_param("s", $username);
     $stmt->execute();
     $result = $stmt->get_result();
 
-    if ($result && $result->num_rows == 1) {
+    if ($result && $result->num_rows === 1) {
         $row = $result->fetch_assoc();
-        $_SESSION['username'] = $row['username'];
-        header('Location: dashboard.php');
-        exit;
-    } else {
-        $error = 'Username atau password salah.';
+        if (password_verify($password, $row['password'])) {
+            session_regenerate_id(true);
+            $_SESSION['username'] = $row['username'];
+            $stmt->close();
+            header('Location: dashboard.php');
+            exit;
+        }
     }
     $stmt->close();
+    $error = 'Username atau password salah.';
 }
 ?>
 <!DOCTYPE html>
